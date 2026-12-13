@@ -115,6 +115,29 @@ curl -iX POST 'http://localhost:4041/iot/services' \
   }'
 ```
 
+### 4.1.1. Crear un grupo de servicios con autoprovisionamiento
+Permite que cualquier sensor nuevo que publique con esta `apikey` cree automáticamente su dispositivo y su entidad en Orion sin darlo de alta previamente en `/iot/devices`. Requiere definir `"resource": "/iot/d"`, los `attributes` por defecto y tener `IOTA_AUTOPROVISION=true` en el contenedor `iot-agent`.
+```bash
+curl -iX POST 'http://localhost:4041/iot/services' \
+  -H 'Content-Type: application/json' \
+  -H 'fiware-service: openiot' \
+  -H 'fiware-servicepath: /' \
+  -d '{
+    "services": [
+      {
+        "apikey": "4jggokgpepnvsb2uv4s40d59ov",
+        "cbroker": "http://orion:1026",
+        "entity_type": "MotionSensor",
+        "resource": "/iot/d",
+        "attributes": [
+          { "object_id": "p", "name": "presence", "type": "Boolean" }
+        ]
+      }
+    ]
+  }'
+```
+*(Nota: Para eliminar este servicio autoprovisionado, usa `resource=/iot/d` en la URL del `DELETE`).*
+
 ### 4.2. Ver todos los servicios creados
 Lista las API Keys y configuraciones de servicio registradas.
 ```bash
