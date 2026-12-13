@@ -10,7 +10,7 @@ Un proyecto de despliegue de servidor FIWARE con Orion Context Broker para la ge
 - [Conceptos clave](#-conceptos-clave-qué-es-cada-pieza)
 - [Comandos del IoT Agent](#-comandos-del-iot-agent-puerto-4041)
 - [Comandos de Orion Context Broker](#-comandos-de-orion-context-broker-puerto-1026)
-- [Pruebas y Diagnóstico](#-pruebas-diagn-stico-y-mantenimiento)
+- [Pruebas y Diagnóstico](#-pruebas-diagnostico-y-mantenimiento)
 
 ---
 
@@ -268,7 +268,7 @@ curl -iX DELETE 'http://localhost:1026/v2/subscriptions/{subscription_id}' \
 
 ---
 
-## 🔧 Pruebas, Diagnóstico y Mantenimiento
+## 🔧 Pruebas, Diagnostico y Mantenimiento
 
 ### 6.1. Simular envío de lectura desde un sensor (Mosquitto)
 Publica un mensaje Ultralight 2.0 en el tópico del dispositivo. **Importante:** No incluir barra `/` al inicio del tópico para evitar el error `MEASURES-004`.
