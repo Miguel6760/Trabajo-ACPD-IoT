@@ -1,6 +1,7 @@
 #include <Arduino.h>
 #include <WiFi.h>
 #include <PubSubClient.h> // Instalar "PubSubClient" de Nick O'Leary
+#define UMBRAL 50
 
 const int pinLed = 5;
 const int pinPIR = 4;
@@ -8,11 +9,12 @@ const int pinPIR = 4;
 // --- Configuración MQTT / FIWARE ---
 // Rellena estos dos datos con los valores reales de tu compañero:
 const char* MQTT_TOKEN  = "4jggokgpepnvsb2uv4s40d59ov";
-const char* DEVICE_NAME = "PIR_001";
+String DEVICE_NAME = "";
 const int   MQTT_PORT   = 1883; // Puerto estándar de Mosquitto
 
 String mqttTopic = "";
 String serverIP  = "";
+String pruebasIP = "test";
 
 // Variables de interrupción para flancos en tiempo real
 volatile bool cambioPendiente = false;
@@ -25,6 +27,9 @@ String pass = "";
 
 WiFiClient espClient;
 PubSubClient mqttClient(espClient);
+
+volatile uint32_t tiempoActual;
+volatile uint32_t tiempoAnterior;
 
 void IRAM_ATTR cambioPIR();
 String leerLineaSerial();
@@ -39,6 +44,10 @@ void setup() {
   pinMode(pinPIR, INPUT);
   digitalWrite(pinLed, LOW);
 
+  Serial.print("Device name: ");
+  DEVICE_NAME = leerLineaSerial();
+  Serial.println(DEVICE_NAME);
+
   // Construimos el topic: /TOKEN_DEL_SERVICIO/NOMBRE_DISPOSITIVO/attrs
   mqttTopic = "/" + String(MQTT_TOKEN) + "/" + String(DEVICE_NAME) + "/attrs";
 
@@ -47,7 +56,12 @@ void setup() {
 
   // Configurar broker MQTT
   mqttClient.setServer(serverIP.c_str(), MQTT_PORT);
-  reconectarMQTT();
+  if (serverIP!=pruebasIP){
+    reconectarMQTT();
+  }
+
+  tiempoAnterior=millis();
+  tiempoActual=millis();
 
   // Activar interrupción del PIR una vez conectada toda la red
   attachInterrupt(digitalPinToInterrupt(pinPIR), cambioPIR, CHANGE);
@@ -55,11 +69,12 @@ void setup() {
 
 void loop() {
   // Mantener viva la conexión MQTT y reconectar si se cae
-  if (!mqttClient.connected()) {
+  if (!mqttClient.connected() && serverIP!=pruebasIP) {
     reconectarMQTT();
   }
-  mqttClient.loop();
-
+  if (serverIP!=pruebasIP){
+    mqttClient.loop();
+  }
   // Si hubo un flanco en el sensor PIR, enviamos el paquete MQTT
   if (cambioPendiente) {
     bool estado;
@@ -69,13 +84,18 @@ void loop() {
     cambioPendiente = false;
     portEXIT_CRITICAL(&mux);
 
-    // Formato UltraLight 2.0: "p|true" o "p|false"
-    const char* payload = estado ? "p|true" : "p|false";
-
-    if (mqttClient.publish(mqttTopic.c_str(), payload)) {
-      Serial.printf("MQTT enviado -> Topic: %s | Mensaje: %s\n", mqttTopic.c_str(), payload);
-    } else {
-      Serial.println("Error al publicar el mensaje MQTT");
+    if (tiempoActual-tiempoAnterior>UMBRAL){
+      // Formato UltraLight 2.0: "p|true" o "p|false"
+      const char* payload = estado ? "p|true" : "p|false";
+      if (serverIP!=pruebasIP){
+        if (mqttClient.publish(mqttTopic.c_str(), payload)) {
+          Serial.printf("MQTT enviado -> Topic: %s | Mensaje: %s\n\r", mqttTopic.c_str(), payload);
+        } else {
+          Serial.println("Error al publicar el mensaje MQTT");
+        }
+      } else {
+        Serial.printf("Mensaje: %s\n\r", payload);
+      }
     }
   }
 }
@@ -86,6 +106,9 @@ void IRAM_ATTR cambioPIR() {
 
   estadoActualPIR = estado;
   cambioPendiente = true;
+
+  tiempoAnterior=tiempoActual;
+  tiempoActual=millis();
 }
 
 String leerLineaSerial() {
