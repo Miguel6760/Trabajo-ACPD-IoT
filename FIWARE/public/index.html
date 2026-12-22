@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FIWARE Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>FIWARE · Sensores de movimiento</h1>
+    <span id="status" class="badge off">desconectado</span>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>Dispositivos <small id="count"></small></h2>
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Tipo</th><th>Atributos</th><th></th></tr>
+        </thead>
+        <tbody id="devices"></tbody>
+      </table>
+      <p id="empty" class="muted" hidden>No hay dispositivos todavía.</p>
+    </section>
+
+    <section class="card">
+      <h2>Eventos en vivo</h2>
+      <ul id="log"></ul>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
